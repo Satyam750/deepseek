@@ -1,8 +1,54 @@
 import { assets } from "@/assets/assets";
+import { useAppContext } from "@/context/AppContext";
+import axios from "axios";
 import Image from "next/image";
 import React from "react";
+import toast from "react-hot-toast";
 
 const ChatLabel = ({openMenu,setOpenMenu}) => {
+  const {fetchUsersChats,chats,setSelectedChat} = useAppContext()
+
+  const selectedChat = () => {
+    const chatData = chats.find(chat=>chat._id === id)
+    setSelectedChat(chatData)
+    console.log(chatData);
+  }
+
+  const renameHandler = async()=>{
+         try {
+          const newName = prompt('Enter new name')
+          if(!newName) return 
+          const {data} = await axios.post("/api/chat/rename",{chatId:id,name:newName})
+          if(data.success){
+            fetchUsersChats()
+            setOpenMenu({id:0,open:false})
+            toast.success(data.message)
+          }else{
+            toast.error(data.message)
+          }
+         } catch (error) {
+          toast.error(error.message)
+         }
+  }
+
+  const deleteHandler = async()=>{
+    try {
+      const confirm = window.confirm("Are you sure you want to delete this chat")
+      if(!confirm) return
+      const {data} = await axios.post('/api/chat/delete',{chatId:id})
+      if(data.success){
+        fetchUsersChats()
+        setOpenMenu({id:0,open:false})
+        toast.success(data.message)
+      }else{
+        toast.error(data.message)
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+
+
   return (
     <div className="flex items-center justify-between p-2 hover:bg-white/10 rounded-lg text-sm group cursor-pointer">
       <p className="group-hover:max-w-5/6 truncate">Chat Name Here</p>
